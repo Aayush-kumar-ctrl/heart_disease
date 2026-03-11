@@ -34,10 +34,32 @@ pred = model.predict(X_test)
 acc = accuracy_score(y_test, pred)
 print("Model Accuracy:", acc)
 
-# Save model
 joblib.dump(model, "models/heart_model.pkl")
-
-# Save column names
 joblib.dump(X.columns, "models/model_columns.pkl")
 
 print("Model saved successfully!")
+
+# -------------------------------
+# Feature Importance Graph
+# -------------------------------
+
+import matplotlib.pyplot as plt
+
+importances = model.feature_importances_
+features = X.columns
+
+importance_df = pd.DataFrame({
+    "Feature": features,
+    "Importance": importances
+})
+
+importance_df = importance_df.sort_values(by="Importance", ascending=False)
+
+plt.figure(figsize=(10,6))
+plt.barh(importance_df["Feature"], importance_df["Importance"])
+plt.xlabel("Importance Score")
+plt.ylabel("Features")
+plt.title("Feature Importance for Heart Disease Prediction")
+plt.gca().invert_yaxis()
+
+plt.show()

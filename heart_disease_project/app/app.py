@@ -1,13 +1,15 @@
 import streamlit as st
 import pandas as pd
 import joblib
+import matplotlib.pyplot as plt
 
 # load model
 model = joblib.load("models/heart_model.pkl")
 model_columns = joblib.load("models/model_columns.pkl")
 
-st.title("❤️ Heart Disease Prediction App")
+st.title("❤️ Heart Disease Prediction System")
 
+# User inputs
 age = st.number_input("Age")
 chol = st.number_input("Cholesterol")
 bp = st.number_input("Blood Pressure")
@@ -34,7 +36,29 @@ if st.button("Predict"):
 
     prediction = model.predict(df)
 
+    # Show prediction
     if prediction[0] == 1:
         st.error("⚠️ High Risk of Heart Disease")
     else:
         st.success("✅ Low Risk of Heart Disease")
+
+    # -------- Feature Importance Graph --------
+    st.subheader("Feature Importance")
+
+    importances = model.feature_importances_
+    features = model_columns
+
+    importance_df = pd.DataFrame({
+        "Feature": features,
+        "Importance": importances
+    })
+
+    importance_df = importance_df.sort_values(by="Importance", ascending=False)
+
+    fig, ax = plt.subplots()
+    ax.barh(importance_df["Feature"], importance_df["Importance"])
+    ax.set_xlabel("Importance Score")
+    ax.set_title("Factors Influencing Heart Disease Prediction")
+    ax.invert_yaxis()
+
+    st.pyplot(fig)
