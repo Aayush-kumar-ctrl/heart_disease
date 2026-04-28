@@ -2,10 +2,14 @@ import streamlit as st
 import pandas as pd
 import joblib
 import matplotlib.pyplot as plt
+import os
 
 # load model
-model = joblib.load("models/heart_model.pkl")
-model_columns = joblib.load("models/model_columns.pkl")
+
+base = os.path.dirname(__file__)
+
+model = joblib.load(os.path.join(base, "..", "models", "heart_model.pkl"))
+model_columns = joblib.load(os.path.join(base, "..", "models", "model_columns.pkl"))
 
 st.title("❤️ Heart Disease Prediction System")
 
